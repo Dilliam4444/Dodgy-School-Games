@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Build Arcade v2 public bundle from licence-preserving upstream source."""
+import io, json, re, shutil, urllib.request, zipfile
+from pathlib import Path
+
+HERE=Path(__file__).resolve().parent
+DIST=Path("dist")
+APP=DIST/"Arcade"
+GAMES=APP/"games"
+SOURCES=[
+ ("arcade100","NnopponS/100-games"),
+ ("html100","shendds/100htmlgameshub"),
+ ("arcadia","JeffreyHamilton6399/arcadia"),
+ ("retro","prateek121/90s-games"),
+ ("hexgl","BKcore/HexGL"),
+ ("pacman","platzhersh/pacman-canvas"),
+ ("hextris","Hextris/hextris"),
+ ("clumsy","ellisonleao/clumsy-bird"),
+ ("darkroom","doublespeakgames/adarkroom"),
+ ("tetris","jakesgordon/javascript-tetris"),
+ ("asteroids","dmcinnes/HTML5-Asteroids")
+]
+ONLINE=[
+ ("Smash Karts","https://smashkarts.io/","Racing"),
+ ("Bloxd.io","https://bloxd.io/","Action"),
+ ("Narrow One","https://narrow.one/","Action"),
+ ("Sandspiel","https://sandspiel.club/","Puzzle"),
+ ("Arras.io","https://arras.io/","Action"),
+ ("Skribbl.io","https://skribbl.io/","Puzzle"),
+ ("Territorial.io","https://territorial.io/","Strategy")
+]
+def get(url):
+    request=urllib.request.Request(url,headers={"User-Agent":"Arcade-v2-release-builder","Accept":"application/vnd.github+json"})
+    with urllib.request.urlopen(request,timeout=90) as response:return response.read()
+def upstream(label,repo):
+    info=json.loads(get("https://api.github.com/repos/"+repo))
+    branch=info["default_branch"]
+    data=get("https://codeload.github.com/"+repo+"/zip/refs/heads/"+branch)
+    folder=GAMES/label
+    folder.mkdir(parents=True,exist_ok=True)
+    count=0
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        for f in archive.infolist():
+            fields=f.filename.split("/",1)
+            if len(fields)!=2 or not fields[1]:continue
+            path=Path(fields[1])
+            if path.is_absolute() or ".." in path.parts:raise ValueError("Unsafe ZIP path: "+f.filename)
+            dst=folder/path
+            if f.is_dir():dst.mkdir(parents=True,exist_ok=True);continue
+            dst.parent.mkdir(parents=True,exist_ok=True)
+            with archive.open(f) as source,dst.open("wb") as out:shutil.copyfileobj(source,out)
+            count+=1
+    print("[SOURCE]",repo,count,"files")
+    return folder
+def label(slug):
+    return re.sub(r"^\d{2,3}-","",slug).replace("-"," ").replace("_"," ").title().replace("Pacman","Pac-Man")
+def genre(title):
+    txt=title.lower()
+    words={"Puzzle":"2048 puzzle sudoku chess checkers solitaire memory match quiz word maze tetris slide hangman minesweeper connect reversi battleship","Racing":"car road race drift track slope runner helicopter","Sports":"ball archery basket bowling darts golf pool tennis fishing","Action":"shoot fighter invader asteroid sniper battle defence missile survivor","Platformer":"platform jump geometry parkour gravity doodle"}
+    for kind,keywords in words.items():
+        if any(x in txt for x in keywords.split()):return kind
+    return "Arcade"
+manifest=[]
+def add(page,collection,name=None):
+    title=name or label(page.parent.name if page.name=="index.html" else page.stem)
+    manifest.append({"id":"local-"+str(len(manifest)),"name":title,"path":page.relative_to(APP).as_posix(),"category":genre(title),"source":collection,"external":False})
+def main():
+    if DIST.exists():shutil.rmtree(DIST)
+    GAMES.mkdir(parents=True)
+    sources={label:upstream(label,repo) for label,repo in SOURCES}
+    for p in sorted(sources["arcade100"].glob("[0-9]*-*/index.html")):add(p,"Arcade 100")
+    assert len(manifest)==100,("Arcade 100",len(manifest))
+    for p in sorted(sources["html100"].glob("games/[0-9]*-*/index.html")):add(p,"HTML 100")
+    assert len(manifest)==200,("HTML 100",len(manifest))
+    for p in sorted(sources["arcadia"].glob("games/*/index.html")):add(p,"Arcadia")
+    assert len(manifest)==228,("Arcadia",len(manifest))
+    for p in sorted(sources["retro"].glob("games/*.html")):add(p,"Retro Collection")
+    assert len(manifest)==342,("Retro Collection",len(manifest))
+    singles=[("hexgl","HexGL","index.html"),("pacman","Pac-Man Canvas","index.htm"),("hextris","Hextris","index.html"),("clumsy","Clumsy Bird","index.html"),("darkroom","A Dark Room","index.html"),("tetris","Tetris Classic","index.html"),("asteroids","Asteroids Classic","index.html")]
+    for key,title,index in singles:
+        path=sources[key]/index
+        if not path.exists():raise FileNotFoundError(path)
+        add(path,"Standalone",title)
+    assert len(manifest)==349,("Local total",len(manifest))
+    for title,url,cat in ONLINE:
+        manifest.append({"id":"online-"+str(len(manifest)),"name":title,"path":url,"category":cat,"source":"Online","external":True})
+    assert len(manifest)==356
+    (APP/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+    for source,dest in [("site.html","index.html"),("site.css","site.css"),("site.js","site.js")]:
+        shutil.copy2(HERE/source,APP/dest)
+    (APP/"START_ARCADE.bat").write_text('@echo off\r\ncd /d "%~dp0"\r\nstart "" "http://localhost:8000/"\r\npy -3 -m http.server 8000\r\npause\r\n')
+    (APP/"README.md").write_text("Arcade v2 public edition - 356 game entries: 349 local, 7 online. 228 new games from three packs. Run START_ARCADE.bat or python -m http.server 8000. Original source licences are included. Commercial Undertale game files are not distributed; use your own authorised local copy.\n")
+    zipname=DIST/"Arcade_v2_Public.zip"
+    with zipfile.ZipFile(zipname,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6,allowZip64=True) as archive:
+        for p in APP.rglob("*"):
+            if p.is_file():archive.write(p,Path("Arcade")/p.relative_to(APP))
+    print("[DONE] 356 entries; release zip:",zipname,"bytes",zipname.stat().st_size)
+if __name__=="__main__":main()
