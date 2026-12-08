@@ -24,7 +24,7 @@ function cards(){
   var node=document.createElement("article");node.className="game-card";
   var color=palette[(games.indexOf(g)+8)%palette.length];
   var poster=document.createElement("button");poster.type="button";poster.className="poster";poster.style.setProperty("--first",color[0]);poster.style.setProperty("--second",color[1]);poster.setAttribute("aria-label","Play "+g.name);
-  poster.innerHTML="<span>"+escapeText(g.external?"ONLINE ↗":g.source.toUpperCase())+"</span><strong>"+escapeText(g.name)+"</strong>";
+  poster.innerHTML="<span>"+escapeText(g.optional?"INSTALL YOUR COPY":g.external?"ONLINE ↗":g.source.toUpperCase())+"</span><strong>"+escapeText(g.name)+"</strong>";
   poster.onclick=function(){play(g)};
   var star=document.createElement("button");star.className="fav"+(fav.has(g.id)?" saved":"");star.textContent=fav.has(g.id)?"♥":"♡";star.title=fav.has(g.id)?"Remove from favourites":"Add to favourites";
   star.onclick=function(){fav.has(g.id)?fav.delete(g.id):fav.add(g.id);save();cards()};poster.appendChild(star);
@@ -32,7 +32,7 @@ function cards(){
   info.innerHTML="<div><strong title='"+escapeText(g.name)+"'>"+escapeText(g.name)+"</strong><small>"+escapeText(g.category)+" · "+escapeText(g.source)+"</small></div>";
   node.appendChild(poster);node.appendChild(info);grid.appendChild(node);
  });
- $("sectionCount").textContent=list.length+" games";$("empty").hidden=list.length!==0;
+ $("sectionCount").textContent=list.length+" game entries";$("empty").hidden=list.length!==0;
 }
 function showFilter(value){
  filter=value;category="All";
