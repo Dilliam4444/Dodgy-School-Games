@@ -87,6 +87,17 @@ def main():
     for title,url,cat in ONLINE:
         manifest.append({"id":"online-"+str(len(manifest)),"name":title,"path":url,"category":cat,"source":"Online","external":True})
     assert len(manifest)==356
+    optional_games=[
+      ("undertale","UNDERTALE","PLAY_UNDERTALE_MODES.html","https://undertale.com/"),
+      ("deltarune","DELTARUNE","LAUNCH_DELTARUNE.html","https://deltarune.com/")
+    ]
+    for key,name,entry,official in optional_games:
+        folder=GAMES/key
+        folder.mkdir(parents=True,exist_ok=True)
+        page=folder/entry
+        page.write_text('''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'''+name+''' | Arcade setup</title><style>body{margin:10vh auto;max-width:700px;padding:28px;background:#111b18;color:#f2f8f2;font-family:system-ui;line-height:1.65}section{border:1px solid #4a6b57;background:#21332a;padding:24px;border-radius:14px}h1{font-size:34px;margin:8px 0}code{background:#101b15;padding:4px;border-radius:4px}a{color:#b6e5c5}small{color:#acc1b1}</style></head><body><section><small>ARCADE / OPTIONAL LOCAL GAME</small><h1>'''+name+''' isn't installed yet</h1><p>This public release cannot include commercial '''+name+''' assets. You can add your own legally obtained, browser-compatible version to Arcade.</p><ol><li>Obtain a permitted HTML5/browser build.</li><li>In the Arcade folder, run <code>SETUP_'''+name+'''.bat</code>.</li><li>Choose the game's extracted folder or ZIP. Reopen Arcade and select '''+name+'''.</li></ol><p><small>Native Windows executables and GameMaker .win data cannot run directly as HTML pages.</small></p><a href="'''+official+'''" target="_blank" rel="noopener">Official '''+name+''' website</a></section></body></html>''',encoding="utf-8")
+        manifest.append({"id":"optional-"+key,"name":name,"path":page.relative_to(APP).as_posix(),"category":"RPG","source":"Bring Your Own","external":False,"optional":True})
+    assert len(manifest)==358
     manifest_json=json.dumps(manifest,ensure_ascii=False,separators=(",",":"))
     (APP/"manifest.json").write_text(manifest_json,encoding="utf-8")
     (APP/"manifest.js").write_text("window.ARCADE_MANIFEST="+manifest_json+";\n",encoding="utf-8")
@@ -94,13 +105,16 @@ def main():
         shutil.copy2(HERE/source,APP/dest)
     assert (APP/"manifest.js").stat().st_size>10000
     assert 'src="manifest.js"' in (APP/"index.html").read_text(encoding="utf-8"), "Manifest script missing from HTML"
-    assert len(json.loads((APP/"manifest.json").read_text(encoding="utf-8")))==356
-    print("[CHECK] 356 games available in both JSON and direct browser script")
+    assert len(json.loads((APP/"manifest.json").read_text(encoding="utf-8")))==358
+    print("[CHECK] 358 entries available (349 self-hosted, 7 online, 2 optional user-installed)")
+    shutil.copy2(HERE/"INSTALL_BROWSER_GAME.py",APP/"INSTALL_BROWSER_GAME.py")
+    for name in ("UNDERTALE","DELTARUNE"):
+        (APP/("SETUP_"+name+".bat")).write_text('@echo off\r\ncd /d "%~dp0"\r\nwhere py >nul 2>nul && (py -3 INSTALL_BROWSER_GAME.py '+name.lower()+' & pause & exit /b)\r\npython INSTALL_BROWSER_GAME.py '+name.lower()+'\r\npause\r\n')
     (APP/"START_ARCADE.bat").write_text('@echo off\r\ncd /d "%~dp0"\r\nstart "" "http://localhost:8000/"\r\npy -3 -m http.server 8000\r\npause\r\n')
-    (APP/"README.md").write_text("Arcade v2 public edition - 356 game entries: 349 local, 7 online. 228 new games from three packs. Run START_ARCADE.bat or python -m http.server 8000. Original source licences are included. Commercial Undertale game files are not distributed; use your own authorised local copy.\n")
-    zipname=DIST/"Arcade_v2_Public.zip"
+    (APP/"README.md").write_text("Arcade v2.1 public edition - 358 entries: 349 bundled games, 7 external links, 2 optional install cards (UNDERTALE & DELTARUNE). The original game packs and their licences are preserved. No UNDERTALE or DELTARUNE commercial game assets are distributed. To supply a browser-compatible game build that you are entitled to use, run SETUP_UNDERTALE.bat or SETUP_DELTARUNE.bat. Start Arcade with START_ARCADE.bat or python -m http.server 8000.\n")
+    zipname=DIST/"Arcade_v2_1_Public.zip"
     with zipfile.ZipFile(zipname,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6,allowZip64=True) as archive:
         for p in APP.rglob("*"):
             if p.is_file():archive.write(p,Path("Arcade")/p.relative_to(APP))
-    print("[DONE] 356 entries; release zip:",zipname,"bytes",zipname.stat().st_size)
+    print("[DONE] 358 entries; release zip:",zipname,"bytes",zipname.stat().st_size)
 if __name__=="__main__":main()
