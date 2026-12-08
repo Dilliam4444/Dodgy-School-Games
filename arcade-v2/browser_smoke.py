@@ -46,5 +46,11 @@ async def check_all(base):
     print("[SUMMARY]",len(GAMES),"pages; startup failures",len(failures),"JS warning entries",len(runtime_warnings),"elapsed",result["elapsed"])
     for entry in failures[:25]:print("[FAIL]",entry)
     for entry in runtime_warnings[:25]:print("[JS WARN]",entry)
-    if failures:raise SystemExit("Some game entry pages could not load.")
+    expected_autoplay=lambda row: row[0]=="Asteroids Classic" and all("play() failed because the user didn't interact" in message for message in row[2])
+    unexpected=[row for row in runtime_warnings if not expected_autoplay(row)]
+    print("[CHECK] Uncaught JS failures (excluding Asteroids audio autoplay restriction):",len(unexpected))
+    if failures or unexpected:
+        for row in unexpected[:30]:print("[UNEXPECTED JS ERROR]",row)
+        raise SystemExit("Browser startup validation failed: "+str(len(failures))+" page loads and "+str(len(unexpected))+" JS exceptions.")
+    print("[PASS] All 349 bundled game pages load without unexpected uncaught JavaScript errors.")
 if __name__=="__main__":main()
