@@ -85,9 +85,15 @@ def main():
     for title,url,cat in ONLINE:
         manifest.append({"id":"online-"+str(len(manifest)),"name":title,"path":url,"category":cat,"source":"Online","external":True})
     assert len(manifest)==356
-    (APP/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+    manifest_json=json.dumps(manifest,ensure_ascii=False,separators=(",",":"))
+    (APP/"manifest.json").write_text(manifest_json,encoding="utf-8")
+    (APP/"manifest.js").write_text("window.ARCADE_MANIFEST="+manifest_json+";\n",encoding="utf-8")
     for source,dest in [("site.html","index.html"),("site.css","site.css"),("site.js","site.js")]:
         shutil.copy2(HERE/source,APP/dest)
+    assert (APP/"manifest.js").stat().st_size>10000
+    assert 'src="manifest.js"' in (APP/"index.html").read_text(encoding="utf-8"), "Manifest script missing from HTML"
+    assert len(json.loads((APP/"manifest.json").read_text(encoding="utf-8")))==356
+    print("[CHECK] 356 games available in both JSON and direct browser script")
     (APP/"START_ARCADE.bat").write_text('@echo off\r\ncd /d "%~dp0"\r\nstart "" "http://localhost:8000/"\r\npy -3 -m http.server 8000\r\npause\r\n')
     (APP/"README.md").write_text("Arcade v2 public edition - 356 game entries: 349 local, 7 online. 228 new games from three packs. Run START_ARCADE.bat or python -m http.server 8000. Original source licences are included. Commercial Undertale game files are not distributed; use your own authorised local copy.\n")
     zipname=DIST/"Arcade_v2_Public.zip"
