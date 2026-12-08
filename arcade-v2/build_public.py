@@ -102,7 +102,7 @@ def main():
     manifest_json=json.dumps(manifest,ensure_ascii=False,separators=(",",":"))
     (APP/"manifest.json").write_text(manifest_json,encoding="utf-8")
     (APP/"manifest.js").write_text("window.ARCADE_MANIFEST="+manifest_json+";\n",encoding="utf-8")
-    for source,dest in [("site.html","index.html"),("site.css","site.css"),("site.js","site.js")]:
+    for source,dest in [("site.html","index.html"),("site.css","site.css"),("site.js","site.js"),("password-gate.js","password-gate.js")]:
         shutil.copy2(HERE/source,APP/dest)
     assert (APP/"manifest.js").stat().st_size>10000
     assert 'src="manifest.js"' in (APP/"index.html").read_text(encoding="utf-8"), "Manifest script missing from HTML"
@@ -112,8 +112,8 @@ def main():
     for name in ("UNDERTALE","DELTARUNE"):
         (APP/("SETUP_"+name+".bat")).write_text('@echo off\r\ncd /d "%~dp0"\r\nwhere py >nul 2>nul && (py -3 INSTALL_BROWSER_GAME.py '+name.lower()+' & pause & exit /b)\r\npython INSTALL_BROWSER_GAME.py '+name.lower()+'\r\npause\r\n')
     (APP/"START_ARCADE.bat").write_text('@echo off\r\ncd /d "%~dp0"\r\nstart "" "http://localhost:8000/"\r\npy -3 -m http.server 8000\r\npause\r\n')
-    (APP/"README.md").write_text("Arcade v2.1 public edition - 358 entries: 349 bundled games, 7 external links, 2 optional install cards (UNDERTALE & DELTARUNE). The original game packs and their licences are preserved. No UNDERTALE or DELTARUNE commercial game assets are distributed. To supply a browser-compatible game build that you are entitled to use, run SETUP_UNDERTALE.bat or SETUP_DELTARUNE.bat. Start Arcade with START_ARCADE.bat or python -m http.server 8000.\n")
-    zipname=DIST/"Arcade_v2_1_Public.zip"
+    (APP/"README.md").write_text("Arcade v2.2 public edition - 358 entries: 349 bundled games, 7 external links, 2 optional install cards (UNDERTALE & DELTARUNE). The original game packs and their licences are preserved. No UNDERTALE or DELTARUNE commercial game assets are distributed. To supply a browser-compatible game build that you are entitled to use, run SETUP_UNDERTALE.bat or SETUP_DELTARUNE.bat. Start Arcade with START_ARCADE.bat or python -m http.server 8000.\n")
+    zipname=DIST/"Arcade_v2_2_Public.zip"
     with zipfile.ZipFile(zipname,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6,allowZip64=True) as archive:
         for p in APP.rglob("*"):
             if p.is_file():archive.write(p,Path("Arcade")/p.relative_to(APP))
