@@ -1,4 +1,4 @@
-name: Publish Arcade v2
+name: Publish Arcade v2.1
 
 on:
   push:
@@ -23,15 +23,16 @@ jobs:
         run: python3 arcade-v2/build_public.py
       - name: Validate v2 catalogue and browser assets
         run: |
+          python3 arcade-v2/check_v2_1.py
           node --check dist/Arcade/site.js
-          node -e 'const fs=require("fs"),vm=require("vm");const ctx={window:{}};vm.runInNewContext(fs.readFileSync("dist/Arcade/manifest.js","utf8"),ctx);const g=ctx.window.ARCADE_MANIFEST;if(!Array.isArray(g)||g.length!==356)throw Error("Expected 356 games, got "+(g&&g.length)); for(const x of g.filter(x=>!x.external))if(!fs.existsSync("dist/Arcade/"+x.path))throw Error("Missing game "+x.path);console.log("Verified",g.length,"catalogue entries and all local game paths");'
-      - name: Publish v2 GitHub release
+          node -e 'const fs=require("fs"),vm=require("vm");const ctx={window:{}};vm.runInNewContext(fs.readFileSync("dist/Arcade/manifest.js","utf8"),ctx);const g=ctx.window.ARCADE_MANIFEST;if(!Array.isArray(g)||g.length!==358)throw Error("Expected 358 game entries, got "+(g&&g.length)); for(const x of g.filter(x=>!x.external))if(!fs.existsSync("dist/Arcade/"+x.path))throw Error("Missing game "+x.path);console.log("Verified",g.length,"catalogue entries and all local game paths");'
+      - name: Publish v2.1 GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v2 >/dev/null 2>&1; then
-            gh release upload v2 dist/Arcade_v2_Public.zip --clobber
-            gh release edit v2 --title "v2" --notes-file arcade-v2/RELEASE_NOTES.md
+          if gh release view v2.1 >/dev/null 2>&1; then
+            gh release upload v2.1 dist/Arcade_v2_1_Public.zip --clobber
+            gh release edit v2.1 --title "Arcade v2.1" --notes-file arcade-v2/RELEASE_NOTES.md
           else
-            gh release create v2 dist/Arcade_v2_Public.zip --target "$GITHUB_SHA" --title "v2" --notes-file arcade-v2/RELEASE_NOTES.md
+            gh release create v2.1 dist/Arcade_v2_1_Public.zip --target "$GITHUB_SHA" --title "Arcade v2.1" --notes-file arcade-v2/RELEASE_NOTES.md
           fi
