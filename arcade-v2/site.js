@@ -44,7 +44,10 @@ function showFilter(value){
  document.querySelectorAll("[data-category]").forEach(function(b){b.classList.toggle("active",b.dataset.category==="All")});
  cards();
 }
-function play(g){
+function play(g,unlocked=false){
+ if(g && (g.id==="optional-undertale"||g.id==="optional-deltarune") && !unlocked){
+   window.ARCADE_PASSWORD_GATE.open(g.name).then(ok=>{if(ok)play(g,true)});return;
+ }
  if(g.external){window.open(g.path,"_blank","noopener,noreferrer");return}
  active=g;paused=false;$("pauseCover").hidden=true;$("pauseText").textContent="Pause";
  $("player").hidden=false;$("frame").src=g.path;$("playingTitle").textContent=g.name;menu(false);
