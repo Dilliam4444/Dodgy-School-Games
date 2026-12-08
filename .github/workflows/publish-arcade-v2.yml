@@ -18,7 +18,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build Arcade v2 public package
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 arcade-v2/build_public.py
+      - name: Validate v2 catalogue and browser assets
+        run: |
+          node --check dist/Arcade/site.js
+          node -e 'const fs=require("fs"),vm=require("vm");const ctx={window:{}};vm.runInNewContext(fs.readFileSync("dist/Arcade/manifest.js","utf8"),ctx);const g=ctx.window.ARCADE_MANIFEST;if(!Array.isArray(g)||g.length!==356)throw Error("Expected 356 games, got "+(g&&g.length)); for(const x of g.filter(x=>!x.external))if(!fs.existsSync("dist/Arcade/"+x.path))throw Error("Missing game "+x.path);console.log("Verified",g.length,"catalogue entries and all local game paths");'
       - name: Publish v2 GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
