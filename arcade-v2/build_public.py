@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build Arcade v2 public bundle from licence-preserving upstream source."""
-import io, json, re, shutil, urllib.request, zipfile, os
+import io, json, re, shutil, urllib.request, zipfile, os, subprocess, sys
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
@@ -70,6 +70,7 @@ def main():
     if DIST.exists():shutil.rmtree(DIST)
     GAMES.mkdir(parents=True)
     sources={label:upstream(label,repo) for label,repo in SOURCES}
+    subprocess.run([sys.executable,str(HERE/"repair_legacy.py"),str(GAMES)],check=True)
     for p in sorted(sources["arcade100"].glob("[0-9]*-*/index.html")):add(p,"Arcade 100")
     assert len(manifest)==100,("Arcade 100",len(manifest))
     for p in sorted(sources["html100"].glob("games/[0-9]*-*/index.html")):add(p,"HTML 100")
