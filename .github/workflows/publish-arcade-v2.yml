@@ -26,6 +26,12 @@ jobs:
           python3 arcade-v2/check_v2_1.py
           node --check dist/Arcade/site.js
           node -e 'const fs=require("fs"),vm=require("vm");const ctx={window:{}};vm.runInNewContext(fs.readFileSync("dist/Arcade/manifest.js","utf8"),ctx);const g=ctx.window.ARCADE_MANIFEST;if(!Array.isArray(g)||g.length!==358)throw Error("Expected 358 game entries, got "+(g&&g.length)); for(const x of g.filter(x=>!x.external))if(!fs.existsSync("dist/Arcade/"+x.path))throw Error("Missing game "+x.path);console.log("Verified",g.length,"catalogue entries and all local game paths");'
+      - name: Prepare headless Chromium
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Browser smoke test all 349 bundled games
+        run: python3 arcade-v2/browser_smoke.py
       - name: Publish v2.1 GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
