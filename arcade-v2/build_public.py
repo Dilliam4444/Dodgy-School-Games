@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build Arcade v2 public bundle from licence-preserving upstream source."""
-import io, json, re, shutil, urllib.request, zipfile
+import io, json, re, shutil, urllib.request, zipfile, os
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
@@ -30,7 +30,9 @@ ONLINE=[
  ("Territorial.io","https://territorial.io/","Strategy")
 ]
 def get(url):
-    request=urllib.request.Request(url,headers={"User-Agent":"Arcade-v2-release-builder","Accept":"application/vnd.github+json"})
+    headers={"User-Agent":"Arcade-v2-release-builder","Accept":"application/vnd.github+json"}
+    if os.environ.get("GH_TOKEN"):headers["Authorization"]="Bearer "+os.environ["GH_TOKEN"]
+    request=urllib.request.Request(url,headers=headers)
     with urllib.request.urlopen(request,timeout=90) as response:return response.read()
 def upstream(label,repo):
     info=json.loads(get("https://api.github.com/repos/"+repo))
