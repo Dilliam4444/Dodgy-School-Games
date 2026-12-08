@@ -1,9 +1,10 @@
 "use strict";
 var games=[],filter="all",category="All",query="",sort="default",active=null,paused=false;
-var fav=new Set(JSON.parse(localStorage.getItem("arcade-v2-favorites")||"[]"));
-var recent=JSON.parse(localStorage.getItem("arcade-v2-recent")||"[]");
+function readSaved(key){try{var value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch(e){return []}}
+var fav=new Set(readSaved("arcade-v2-favorites"));
+var recent=readSaved("arcade-v2-recent");
 var $=function(id){return document.getElementById(id)};
-function save(){localStorage.setItem("arcade-v2-favorites",JSON.stringify(Array.from(fav)));localStorage.setItem("arcade-v2-recent",JSON.stringify(recent))}
+function save(){try{localStorage.setItem("arcade-v2-favorites",JSON.stringify(Array.from(fav)));localStorage.setItem("arcade-v2-recent",JSON.stringify(recent))}catch(e){console.warn("[Arcade] Favourites cannot be saved in this browser mode.")}}
 function escapeText(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var palette=[["#607a8c","#233a54"],["#b88c67","#554231"],["#769a88","#2d554c"],["#9976a8","#543b6a"],["#ae717a","#693c4d"],["#8caa71","#49623d"]];
 function cards(){
@@ -58,12 +59,19 @@ function exit(){
 }
 function togglePause(value){paused=value;$("pauseCover").hidden=!value;$("pauseText").textContent=value?"Resume":"Pause";menu(false)}
 function init(){
- fetch("manifest.json").then(function(r){if(!r.ok)throw Error("Cannot load game manifest");return r.json()}).then(function(result){
+ if(location.protocol==="file:"){
+  var banner=document.createElement("p");
+  banner.textContent="You're opening Arcade directly from a file. The game list works, but some games need the local server. Launch START_ARCADE.bat for full compatibility.";
+  banner.style.cssText="margin:12px 0;padding:12px 16px;border:1px solid #536b59;border-radius:9px;background:#283a32;color:#d5f0dc;font-size:12px;line-height:1.5";
+  var main=document.querySelector("main");if(main)main.insertBefore(banner,main.firstChild);
+ }
+ var catalogue=Array.isArray(window.ARCADE_MANIFEST)?Promise.resolve(window.ARCADE_MANIFEST):fetch("manifest.json").then(function(r){if(!r.ok)throw Error("Cannot load game manifest");return r.json()});
+ catalogue.then(function(result){
   games=result;$("totalStat").textContent=games.length;$("allCount").textContent=games.length;
   var cats=["All"].concat(Array.from(new Set(games.map(function(g){return g.category}))));
   cats.forEach(function(cat){var b=document.createElement("button");b.textContent=cat;b.dataset.category=cat;b.classList.toggle("active",cat==="All");b.onclick=function(){category=cat;document.querySelectorAll("[data-category]").forEach(function(x){x.classList.toggle("active",x.dataset.category===cat)});cards()};$("chips").appendChild(b)});
   showFilter("all");console.info("[Arcade v2] Loaded",games.length,"entries");
- }).catch(function(e){$("sectionCount").textContent="Unable to load games — start a local HTTP server";console.error(e)});
+ }).catch(function(e){$("sectionCount").textContent="Unable to load game list. Extract the ZIP fully and launch with START_ARCADE.bat.";console.error("[Arcade] Game catalogue failed:",e)});
  document.querySelectorAll("[data-filter]").forEach(function(b){b.onclick=function(){showFilter(b.dataset.filter)}});
  $("search").addEventListener("input",function(e){query=e.target.value;cards()});
  $("sort").addEventListener("change",function(e){sort=e.target.value;cards()});
