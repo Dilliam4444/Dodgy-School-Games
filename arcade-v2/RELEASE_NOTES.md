@@ -1,4 +1,4 @@
-# Dodgy School Games — Arcade v2.1
+# Dodgy School Games — Arcade v2.2
 
 ## What's included
 
@@ -7,6 +7,10 @@
 - **2 additional installation cards:** UNDERTALE and DELTARUNE. These do not contain the commercial games; users can install their own legally obtained browser-compatible copies using the supplied \`SETUP_UNDERTALE.bat\` and \`SETUP_DELTARUNE.bat\` files.
 
 Total: **358 catalogue entries** (349 bundled games + 7 online links + 2 optional setup cards).
+
+## Password-protected game launchers
+
+Both UNDERTALE and DELTARUNE cards now ask for an access password before opening. The password check is client-side and is not secure authentication or DRM. The public ZIP does not include either game: a correct password opens the game only if the user has installed an authorised browser-compatible build, otherwise it opens the installation instructions.
 
 ## Launcher
 
@@ -20,7 +24,7 @@ For UNDERTALE or DELTARUNE, you must separately obtain a browser-compatible HTML
 
 ## Verification
 
-The v2.1 build checks that all 358 catalogue entries and all directly referenced local HTML assets exist. JavaScript syntax and catalogue structure are validated as part of the GitHub Actions workflow. These tests are **not** equivalent to a full gameplay playthrough, and some games may need an internet connection for CDN resources. As a result, universal runtime compatibility cannot be guaranteed.
+The v2.2 build checks that all 358 catalogue entries and all directly referenced local HTML assets exist. JavaScript syntax and catalogue structure are validated as part of the GitHub Actions workflow. These tests are **not** equivalent to a full gameplay playthrough, and some games may need an internet connection for CDN resources. As a result, universal runtime compatibility cannot be guaranteed.
 
 ## Source licences and rights
 
