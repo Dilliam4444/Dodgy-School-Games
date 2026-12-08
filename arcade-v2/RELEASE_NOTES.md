@@ -1,28 +1,29 @@
-# Dodgy School Games — Arcade v2
+# Dodgy School Games — Arcade v2.1
 
-## Game library expansion
-- Arcade 100: 100 new self-hosted HTML5 games
-- 100 HTML Games Hub: 100 new self-hosted HTML5 games
-- Arcadia: 28 new self-hosted HTML5 games
-- Previous open-source packs: 114 retro games, 7 individually hosted titles
-- Online game links: 7
+## What's included
 
-**Public download:** 356 entries total (349 local games, 7 online links). This version preserves original source folders and licensing notices. The separate personal/local edition has 357 entries including the user-supplied Undertale build.
+- **349 bundled, self-hostable HTML5 game entries** from all 10 independently redistributable project packs provided previously: 114 Retro Collection games; 100 Arcade 100 games; 100 HTML Games Hub games; 28 Arcadia games; and 7 standalone games (HexGL, Pac-Man Canvas, Hextris, Clumsy Bird, A Dark Room, Tetris, Asteroids).
+- **7 online games** as links to their original websites, not mirrored files.
+- **2 additional installation cards:** UNDERTALE and DELTARUNE. These do not contain the commercial games; users can install their own legally obtained browser-compatible copies using the supplied \`SETUP_UNDERTALE.bat\` and \`SETUP_DELTARUNE.bat\` files.
+
+Total: **358 catalogue entries** (349 bundled games + 7 online links + 2 optional setup cards).
 
 ## Launcher
-Responsive dark games directory with library filters, search, favourites, recently played, fullscreen game player, circular top-hover menu, Home, Restart, Pause overlay, and Open in new tab.
 
-## Running
-Extract the archive and run \`Arcade/START_ARCADE.bat\` (Windows, with Python 3), or from the Arcade folder run \`python -m http.server 8000\` then visit http://localhost:8000.
+Kiwi-inspired dark directory, search, collection filters, favourites, recently played, responsive layout, in-game hover menu, return home, pause overlay, restart and fullscreen.
 
-## Public redistribution notice
-Commercial UNDERTALE game files are intentionally **not included** in this publicly distributed release. Use your own lawfully obtained copy for personal integration. Do not copy those assets into a public GitHub release without appropriate permission.
+## Installation
 
-## Source projects and licences
-- https://github.com/NnopponS/100-games — MIT
-- https://github.com/shendds/100htmlgameshub — MIT
-- https://github.com/JeffreyHamilton6399/arcadia — MIT
-- https://github.com/prateek121/90s-games — MIT
-- Original licences remain within each source folder for all additional source projects.
+Unzip \`Arcade_v2_1_Public.zip\`. On Windows, open the extracted \`Arcade\` folder and run \`START_ARCADE.bat\`. You need Python 3 for the local web server. Opening \`index.html\` directly may not work for HTML5 games using browser modules.
 
-This is a packaged HTML5 collection. Some games use network resources; not all titles have been play-tested individually.
+For UNDERTALE or DELTARUNE, you must separately obtain a browser-compatible HTML5 build which you have permission to use. Run the matching setup batch file and choose that build's ZIP or extracted folder. Native executables or \`.win\` game data are not browser-ready; no conversion is offered.
+
+## Verification
+
+The v2.1 build checks that all 358 catalogue entries and all directly referenced local HTML assets exist. JavaScript syntax and catalogue structure are validated as part of the GitHub Actions workflow. These tests are **not** equivalent to a full gameplay playthrough, and some games may need an internet connection for CDN resources. As a result, universal runtime compatibility cannot be guaranteed.
+
+## Source licences and rights
+
+Each original open-source project's licence files are preserved within its folder. Source repositories include https://github.com/NnopponS/100-games, https://github.com/shendds/100htmlgameshub, https://github.com/JeffreyHamilton6399/arcadia and the existing Retro Collection and standalone upstreams.
+
+The separate personal/local build includes the user's previously supplied Undertale browser files and Fight Selector. Those commercial game files are **not** uploaded to this public GitHub release. No Deltarune game assets were supplied.
